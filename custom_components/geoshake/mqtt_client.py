@@ -1,7 +1,9 @@
 """GeoShake MQTT istemcisi — aiomqtt sarmalayıcı (HA'dan bağımsız, test edilebilir).
 
 Sorumluluklar:
- · TLS bağlantı (8883, sistem CA — doğrulama ASLA kapatılmaz) + geoshake/events qos1
+ · TLS connection (8883) with a caller-supplied SSL context; verification is never
+   disabled. The caller passes Home Assistant's cached client_context() so no CA
+   bundle is loaded from disk on the event loop. + geoshake/events qos1
  · Mesaj → parse_event → dedup → event_callback (yalnız YENİ ve GEÇERLİ olaylar)
  · Kopunca exponential backoff ile sonsuz yeniden bağlanma (2s→60s)
  · Bağlantı durumu değişince status_callback(bool) — connectivity entity beslenir
@@ -36,16 +38,22 @@ class AuthFailed(Exception):
     """Broker kimlik doğrulamayı reddetti (yanlış kullanıcı/şifre veya ACL)."""
 
 
-async def probe_connection(broker: str, port: int, username: str, password: str) -> None:
+async def probe_connection(
+    broker: str, port: int, username: str, password: str, tls_context: ssl.SSLContext
+) -> None:
     """Config flow doğrulaması: bağlan + subscribe dene, sonra kapat.
 
     Başarısızlıkta ayrıştırılmış hata: AuthFailed (rc=bad auth) / diğer istisnalar
     cannot_connect'e eşlenir. 10sn toplam zaman sınırı ÇAĞIRANDA (asyncio.timeout).
+    tls_context must be a ready-made context (verifies certificate and hostname).
     """
-    tls = ssl.create_default_context()  # sistem CA; hostname doğrulaması AÇIK
     try:
         async with aiomqtt.Client(
-            hostname=broker, port=port, username=username, password=password, tls_context=tls
+            hostname=broker,
+            port=port,
+            username=username,
+            password=password,
+            tls_context=tls_context,
         ) as client:
             await client.subscribe(EVENTS_TOPIC, qos=1)
     except aiomqtt.MqttCodeError as e:
@@ -76,6 +84,7 @@ class GeoShakeMqttClient:
         port: int,
         username: str,
         password: str,
+        tls_context: ssl.SSLContext,
         on_event: EventCallback,
         on_status: StatusCallback,
     ) -> None:
@@ -83,6 +92,7 @@ class GeoShakeMqttClient:
         self._port = port
         self._username = username
         self._password = password
+        self._tls_context = tls_context
         self._on_event = on_event
         self._on_status = on_status
         self._dedup = DedupRing()
@@ -111,7 +121,6 @@ class GeoShakeMqttClient:
     async def _run(self) -> None:
         """Bağlan-dinle-kop-yeniden-bağlan döngüsü. Yalnız cancel ile biter."""
         backoff: float | None = None
-        tls = ssl.create_default_context()
         while not self._stopping:
             try:
                 async with aiomqtt.Client(
@@ -119,7 +128,7 @@ class GeoShakeMqttClient:
                     port=self._port,
                     username=self._username,
                     password=self._password,
-                    tls_context=tls,
+                    tls_context=self._tls_context,
                 ) as client:
                     await client.subscribe(EVENTS_TOPIC, qos=1)
                     backoff = None  # başarılı bağlantı → backoff sıfırla

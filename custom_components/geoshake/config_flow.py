@@ -21,6 +21,7 @@ from homeassistant.config_entries import ConfigFlow, ConfigFlowResult, OptionsFl
 from homeassistant.const import CONF_EMAIL, CONF_PASSWORD, CONF_PORT, CONF_USERNAME
 from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.util.ssl import client_context
 
 from .api import CannotConnect, InvalidAuth, RateLimited, fetch_credentials
 from .const import (
@@ -138,6 +139,7 @@ class GeoShakeConfigFlow(ConfigFlow, domain=DOMAIN):
                     mqtt_data[CONF_PORT],
                     mqtt_data[CONF_USERNAME],
                     mqtt_data[CONF_PASSWORD],
+                    client_context(),  # cached by HA, no disk I/O on the event loop
                 )
         except AuthFailed:
             errors["base"] = "invalid_auth"

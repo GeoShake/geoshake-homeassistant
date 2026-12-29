@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_PASSWORD, CONF_PORT, CONF_USERNAME, Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.util.ssl import client_context
 
 from .const import CONF_BROKER, DOMAIN, GeoShakeEvent
 from .mqtt_client import EventCallback, GeoShakeMqttClient, StatusCallback
@@ -53,6 +54,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: GeoShakeConfigEntry) -> 
         port=entry.data[CONF_PORT],
         username=entry.data[CONF_USERNAME],
         password=entry.data[CONF_PASSWORD],
+        # HA's cached SSL context: verifies certificate and hostname, and loads no
+        # CA bundle from disk on the event loop.
+        tls_context=client_context(),
         # Callback'ler MQTT task'ından gelir (aynı event loop) — thread-safe kaygısı yok.
         on_event=data.dispatch_event,
         on_status=data.dispatch_status,
