@@ -21,6 +21,7 @@ from homeassistant.config_entries import ConfigFlow, ConfigFlowResult, OptionsFl
 from homeassistant.const import CONF_EMAIL, CONF_PASSWORD, CONF_PORT, CONF_USERNAME
 from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.selector import TextSelector, TextSelectorConfig, TextSelectorType
 from homeassistant.util.ssl import client_context
 
 from .api import CannotConnect, InvalidAuth, RateLimited, fetch_credentials
@@ -41,10 +42,13 @@ _LOGGER = logging.getLogger(__name__)
 
 PROBE_TIMEOUT_S = 10
 
+# Masked input: the password (or API key) is not shown in clear text while typing.
+PASSWORD_SELECTOR = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
+
 ACCOUNT_SCHEMA = vol.Schema(
     {
         vol.Required(CONF_EMAIL): str,
-        vol.Required(CONF_PASSWORD): str,
+        vol.Required(CONF_PASSWORD): PASSWORD_SELECTOR,
     }
 )
 
@@ -53,7 +57,7 @@ MANUAL_SCHEMA = vol.Schema(
         vol.Required(CONF_BROKER, default=DEFAULT_BROKER): str,
         vol.Required(CONF_PORT, default=DEFAULT_PORT): vol.All(int, vol.Range(min=1, max=65535)),
         vol.Required(CONF_USERNAME): str,
-        vol.Required(CONF_PASSWORD): str,
+        vol.Required(CONF_PASSWORD): PASSWORD_SELECTOR,
     }
 )
 
