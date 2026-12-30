@@ -6,7 +6,7 @@
 
 **Earthquake early warning for Home Assistant.** When at least three GeoShake stations close to each other confirm an earthquake, the GeoShake network sends an early warning and your Home Assistant gets it too: the **Earthquake** sensor switches to **Unsafe** and your automations run (lights, sirens, announcements). Depending on your distance from the epicenter, this gives you about **5 to 30 seconds** before the strong shaking reaches you.
 
-[![Marketplace / HACS: custom repository](https://img.shields.io/badge/Marketplace%20%2F%20HACS-custom%20repository-orange.svg)](#install)
+[![Marketplace / HACS: default](https://img.shields.io/badge/Marketplace%20%2F%20HACS-default-41BDF5.svg)](#install)
 [![Release](https://img.shields.io/github/v/release/GeoShake/geoshake-homeassistant)](https://github.com/GeoShake/geoshake-homeassistant/releases)
 [![Home Assistant 2024.11+](https://img.shields.io/badge/Home%20Assistant-2024.11%2B-18bcf2.svg)](https://www.home-assistant.io)
 
@@ -31,8 +31,8 @@ Also on [Google Home and Amazon Alexa](#google-home-and-amazon-alexa).
 **You'll need:** Home Assistant 2024.11 or newer (OS, Container or Supervised) and your GeoShake account. On Home Assistant 2026.10 or older you also need [HACS](https://hacs.xyz). It takes about five minutes.
 
 1. **Add GeoShake to Home Assistant.**
-   - **Home Assistant 2026.11 or newer:** go to **Settings → Marketplace**, select **Add from link** (top right), enter `GeoShake/geoshake-homeassistant` and select **Add**. The first time, the Marketplace asks you to connect GitHub.
-   - **Home Assistant 2026.10 or older:** use the HACS button below, or open HACS, go to **⋮ → Custom repositories**, paste `https://github.com/GeoShake/geoshake-homeassistant` and choose the type **Integration**.
+   - **Home Assistant 2026.11 or newer:** go to **Settings → Marketplace** and search for **GeoShake**. The first time, the Marketplace asks you to connect GitHub.
+   - **Home Assistant 2026.10 or older:** use the HACS button below, or open HACS and search for **GeoShake**.
 
      [![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=GeoShake&repository=geoshake-homeassistant&category=integration)
 2. **Install.** Open **GeoShake** in the list and install it (**Download** in HACS), then restart Home Assistant (**Settings → System → Restart**).
@@ -151,7 +151,12 @@ Home Assistant lost its connection to GeoShake, usually because the internet dro
 <details>
 <summary>GeoShake doesn't show up when I search the Marketplace or HACS</summary>
 
-GeoShake isn't in the default catalog yet. Add it once with **Add from link** in the Marketplace, or as a custom repository in HACS on older versions (see [Install](#install), step 1). Then it shows up in the list.
+GeoShake is in the default catalog, but your Home Assistant may not have refreshed its copy of the catalog yet. Add it once by link instead:
+
+- **Marketplace (2026.11 or newer):** select **Add from link** (top right), enter `GeoShake/geoshake-homeassistant` and select **Add**.
+- **HACS (2026.10 or older):** go to **⋮ → Custom repositories**, paste `https://github.com/GeoShake/geoshake-homeassistant` and choose the type **Integration**.
+
+Then it shows up in the list.
 
 </details>
 
